@@ -1,372 +1,336 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>台東消防急救建物資訊查詢</title>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#b91c1c">
-    <style>
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            margin: 0;
-            padding: 16px;
-            background: #f3f4f6;
-            color: #1f2937;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>台東消防急救建物資訊查詢</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#b91c1c">
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; background: #f3f4f6; color: #1f2937; }
+    .header { background: #b91c1c; color: white; padding: 16px; border-radius: 8px; margin-bottom: 12px; }
+    .header h1 { margin: 0; font-size: 1.25rem; }
+    
+    /* 定位控制列 */
+    .gps-panel { background: white; padding: 12px; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .gps-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .gps-status { font-size: 0.9rem; color: #374151; font-weight: 500; }
+    .btn-gps { background: #2563eb; color: white; border: none; padding: 10px 14px; border-radius: 6px; font-size: 0.9rem; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .btn-gps:disabled { background: #9ca3af; }
 
-        .header {
-            background: #b91c1c;
-            color: white;
-            padding: 16px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-        }
+    /* AI 戰術分析面板 */
+    .ai-panel { background: #1e293b; color: white; padding: 14px; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+    .ai-title { font-weight: bold; margin-bottom: 8px; color: #38bdf8; display: flex; align-items: center; gap: 6px; }
+    .ai-input-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .ai-input { flex: 1; padding: 10px; border-radius: 6px; border: none; font-size: 0.95rem; }
+    .btn-ai { background: #0284c7; color: white; border: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; white-space: nowrap; transition: background 0.2s; }
+    .btn-ai.stop-mode { background: #dc2626; }
+    .btn-ai.stop-mode:hover { background: #b91c1c; }
+    .quick-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-quick { background: #334155; color: #e2e8f0; border: 1px solid #475569; padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; }
+    .btn-quick:disabled { opacity: 0.5; cursor: not-allowed; }
+    .ai-result { display: none; margin-top: 12px; padding: 12px; background: #0f172a; border-left: 4px solid #38bdf8; border-radius: 4px; font-size: 0.92rem; line-height: 1.6; white-space: pre-wrap; }
 
-        .header h1 {
-            margin: 0;
-            font-size: 1.25rem;
-        }
+    /* 搜尋列 */
+    .search-box { display: flex; gap: 8px; margin-bottom: 12px; }
+    .search-input { flex: 1; padding: 12px; font-size: 1rem; border: 1px solid #d1d5db; border-radius: 6px; }
+    .btn-search { padding: 12px 20px; font-size: 1rem; background: #b91c1c; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .btn-search:disabled { background: #9ca3af; }
 
-        /* 定位控制列 */
-        .gps-panel {
-            background: white;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .gps-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .gps-status {
-            font-size: 0.9rem;
-            color: #374151;
-            font-weight: 500;
-        }
-
-        .btn-gps {
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 10px 14px;
-            border-radius: 6px;
-            font-size: 0.95rem;
-            font-weight: bold;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .btn-gps:active {
-            background: #1d4ed8;
-        }
-
-        .btn-gps:disabled {
-            background: #9ca3af;
-        }
-
-        /* 搜尋列 */
-        .search-box {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-
-        input {
-            flex: 1;
-            padding: 12px;
-            font-size: 1rem;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-        }
-
-        .btn-search {
-            padding: 12px 20px;
-            font-size: 1rem;
-            background: #b91c1c;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .btn-search:disabled {
-            background: #9ca3af;
-        }
-
-        /* 建物資訊卡片 */
-        .card {
-            background: white;
-            padding: 16px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            border-left: 5px solid #b91c1c;
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 8px;
-            border-bottom: 1px solid #e5e7eb;
-            padding-bottom: 8px;
-        }
-
-        .card-title {
-            font-size: 1.1rem;
-            font-weight: bold;
-            color: #111827;
-            margin: 0;
-        }
-
-        .distance-badge {
-            background: #dbeafe;
-            color: #1e40af;
-            padding: 4px 8px;
-            border-radius: 999px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            white-space: nowrap;
-        }
-
-        .card-row {
-            margin-bottom: 6px;
-            font-size: 0.95rem;
-            line-height: 1.4;
-        }
-
-        .label {
-            font-weight: bold;
-            color: #4b5563;
-        }
-
-        .danger-text {
-            color: #dc2626;
-            font-weight: bold;
-            background: #fee2e2;
-            padding: 1px 6px;
-            border-radius: 4px;
-        }
-
-        .safe-text {
-            color: #059669;
-            font-weight: bold;
-        }
-
-        .material-box {
-            background: #fef3c7;
-            border: 1px solid #f59e0b;
-            padding: 8px;
-            border-radius: 6px;
-            margin-top: 8px;
-            font-size: 0.92rem;
-        }
-
-        .nav-link {
-            display: inline-block;
-            margin-top: 10px;
-            color: #2563eb;
-            text-decoration: none;
-            font-weight: bold;
-            font-size: 0.9rem;
-        }
-    </style>
+    /* 建物資訊卡片 */
+    .card { background: white; padding: 16px; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 5px solid #b91c1c; }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+    .card-title { font-size: 1.1rem; font-weight: bold; color: #111827; margin: 0; }
+    .distance-badge { background: #dbeafe; color: #1e40af; padding: 4px 8px; border-radius: 999px; font-size: 0.85rem; font-weight: bold; white-space: nowrap; }
+    .card-row { margin-bottom: 6px; font-size: 0.95rem; line-height: 1.4; }
+    .label { font-weight: bold; color: #4b5563; }
+    .danger-text { color: #dc2626; font-weight: bold; background: #fee2e2; padding: 1px 6px; border-radius: 4px; }
+    .safe-text { color: #059669; font-weight: bold; }
+    .material-box { background: #fef3c7; border: 1px solid #f59e0b; padding: 8px; border-radius: 6px; margin-top: 8px; font-size: 0.92rem; }
+    .nav-link { display: inline-block; margin-top: 10px; color: #2563eb; text-decoration: none; font-weight: bold; font-size: 0.9rem; }
+  </style>
 </head>
-
 <body>
-    <div class="header">
-        <h1>🚒 台東消防急救建物資訊查詢</h1>
+  <div class="header">
+    <h1>🚒 台東消防急救建物資訊查詢</h1>
+  </div>
+
+  <!-- GPS 定位面板 -->
+  <div class="gps-panel">
+    <div class="gps-top">
+      <span id="gpsStatus" class="gps-status">📍 正在嘗試自動定位...</span>
+      <button id="gpsBtn" class="btn-gps" onclick="triggerManualGPS()">🎯 重新定位</button>
     </div>
+  </div>
 
-    <!-- GPS 定位面板 -->
-    <div class="gps-panel">
-        <div class="gps-top">
-            <span id="gpsStatus" class="gps-status">📍 正在嘗試自動定位...</span>
-            <button id="gpsBtn" class="btn-gps" onclick="triggerManualGPS()">🎯 重新定位</button>
-        </div>
+  <!-- AI 戰術分析面板 -->
+  <div class="ai-panel">
+    <div class="ai-title">
+      <span>🤖 AI 救災戰術與建物風險分析</span>
     </div>
-
-    <!-- AI 戰術分析面板 (加在 search-box 上方) -->
-    <div style="background: #1e293b; color: white; padding: 14px; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
-      <div style="font-weight: bold; margin-bottom: 8px; color: #38bdf8; display: flex; align-items: center; gap: 6px;">
-        <span>🤖 AI 救災戰術與建物風險分析</span>
-      </div>
-      <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-        <input type="text" id="aiPrompt" placeholder="例：我附近哪棟最危險？或：正氣路火警需要注意什麼？" style="flex: 1; padding: 10px; border-radius: 6px; border: none; font-size: 0.95rem;">
-        <button id="aiBtn" onclick="askAI()" style="background: #0284c7; color: white; border: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; white-space: nowrap;">詢問 AI</button>
-      </div>
-      <!-- 快捷提問按鈕，救災時一鍵點擊免打字 -->
-      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-        <button onclick="quickAsk('分析離我目前座標最近的3棟建物，指出最高風險因子與行動建議')" style="background: #334155; color: #e2e8f0; border: 1px solid #475569; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; cursor: pointer;">📍 附近高風險建物分析</button>
-        <button onclick="quickAsk('列出資料庫中含有化學氣體、鋰電池或易燃溶劑的高危建物與搶救禁忌')" style="background: #334155; color: #e2e8f0; border: 1px solid #475569; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; cursor: pointer;">☣️ 化學品/鋰電池清查</button>
-      </div>
-      <!-- AI 回覆顯示區 -->
-      <div id="aiResult" style="display: none; margin-top: 12px; padding: 12px; background: #0f172a; border-left: 4px solid #38bdf8; border-radius: 4px; font-size: 0.92rem; line-height: 1.6; white-space: pre-wrap;"></div>
+    <div class="ai-input-row">
+      <input type="text" id="aiPrompt" class="ai-input" placeholder="例：附近哪棟最危險？或：正氣路火警注意什麼？">
+      <button id="aiBtn" class="btn-ai" onclick="handleAIButtonClick()">詢問 AI</button>
     </div>
-
-    <!-- 關鍵字搜尋列 -->
-    <div class="search-box">
-        <input type="text" id="keyword" placeholder="輸入路名、建物或儲存物(如:氨氣、瓦斯)...">
-        <button id="searchBtn" class="btn-search" onclick="searchData()">查詢</button>
+    <div class="quick-btns">
+      <button class="btn-quick" onclick="quickAsk('分析離我目前座標最近的3棟建物，指出最高風險因子與行動建議')">📍 附近高風險建物分析</button>
+      <button class="btn-quick" onclick="quickAsk('列出資料庫中含有化學氣體、鋰電池或易燃溶劑的高危建物與搶救禁忌')">☣️ 化學品/鋰電池清查</button>
     </div>
+    <div id="aiResult" class="ai-result"></div>
+  </div>
 
-    <div id="status" style="margin-bottom: 12px; color: #4b5563; font-size: 0.9rem;"></div>
-    <div id="results"></div>
+  <!-- 關鍵字搜尋列 -->
+  <div class="search-box">
+    <input type="text" id="keyword" class="search-input" placeholder="輸入路名、建物或儲存物(如:氨氣、瓦斯)...">
+    <button id="searchBtn" class="btn-search" onclick="searchData()">查詢</button>
+  </div>
 
-    <script>
-        // 請替換為你的 GAS Web App 部署網址
-        const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzu7lzxPLLdNlSXle0us4VHaA2CSVn3-ZN78vGt-ZdqntlvAyobIgjhP1JkR33ljOeP/exec";
+  <div id="status" style="margin-bottom: 12px; color: #4b5563; font-size: 0.9rem;"></div>
+  <div id="results"></div>
 
-        let userLat = null;
-        let userLng = null;
-        let currentDataList = []; // 暫存目前撈到的資料，方便重新定位時直接重算距離
+  <script>
+    // 請替換為你的 GAS Web App 部署網址
+    const GAS_API_URL = "你的_GAS_EXEC_網址";
 
-        // 1. 網頁載入完成時：自動預載資料並嘗試自動定位
-        window.addEventListener("DOMContentLoaded", () => {
-            searchData(true); // 先抓全部資料到前端備用
-            requestLocation(false); // 嘗試自動定位
+    let userLat = null;
+    let userLng = null;
+    let currentDataList = [];
+    let aiAbortController = null; // 用來控制中斷 AI 請求的控制器
+
+    // 1. 網頁載入完成時：自動載入資料並嘗試定位
+    window.addEventListener("DOMContentLoaded", () => {
+      searchData(true);
+      requestLocation(false);
+    });
+
+    function triggerManualGPS() {
+      requestLocation(true);
+    }
+
+    // 執行 GPS 定位
+    function requestLocation(isManual) {
+      const gpsStatus = document.getElementById("gpsStatus");
+      const gpsBtn = document.getElementById("gpsBtn");
+
+      if (!("geolocation" in navigator)) {
+        gpsStatus.textContent = "❌ 此裝置不支援 GPS 定位功能";
+        return;
+      }
+
+      gpsBtn.disabled = true;
+      gpsStatus.textContent = isManual ? "📡 正在精準定位中..." : "📍 正在嘗試自動定位...";
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          userLat = position.coords.latitude;
+          userLng = position.coords.longitude;
+          const accuracy = Math.round(position.coords.accuracy);
+          
+          const accWarning = accuracy > 500 
+            ? `<span style="color:#dc2626;font-size:0.8rem;">(網路粗略定位 誤差±${accuracy}m)</span>` 
+            : `<span style="color:#6b7280;font-size:0.8rem;">誤差±${accuracy}m</span>`;
+
+          gpsStatus.innerHTML = `✅ 已定位 (${userLat.toFixed(4)}, ${userLng.toFixed(4)}) ${accWarning}`;
+          gpsBtn.disabled = false;
+
+          if (currentDataList.length > 0) {
+            sortAndRender();
+          }
+        },
+        (error) => {
+          gpsBtn.disabled = false;
+          let msg = "無法取得位置";
+          if (error.code === 1) msg = "定位權限被拒絕（請點擊右側按鈕或開啟權限）";
+          else if (error.code === 2) msg = "GPS 訊號微弱，無法取得座標";
+          else if (error.code === 3) msg = "定位逾時，請按右側按鈕重試";
+          gpsStatus.textContent = `⚠️ ${msg}`;
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 }
+      );
+    }
+
+    // 2. 控制 AI 按鈕：若正在思考則中斷，否則開始分析
+    function handleAIButtonClick() {
+      if (aiAbortController) {
+        stopAI();
+      } else {
+        askAI();
+      }
+    }
+
+    function stopAI() {
+      if (aiAbortController) {
+        aiAbortController.abort(); // 強制中斷 fetch 連線
+        aiAbortController = null;
+      }
+      resetAIButton();
+      const aiResult = document.getElementById("aiResult");
+      aiResult.style.display = "block";
+      aiResult.textContent = "⏹ 已手動停止 AI 分析。";
+    }
+
+    function resetAIButton() {
+      const aiBtn = document.getElementById("aiBtn");
+      aiBtn.textContent = "詢問 AI";
+      aiBtn.classList.remove("stop-mode");
+      document.querySelectorAll(".btn-quick").forEach(btn => btn.disabled = false);
+    }
+
+    function quickAsk(text) {
+      if (aiAbortController) return;
+      document.getElementById("aiPrompt").value = text;
+      askAI();
+    }
+
+    async function askAI() {
+      const promptInput = document.getElementById("aiPrompt").value.trim();
+      const aiBtn = document.getElementById("aiBtn");
+      const aiResult = document.getElementById("aiResult");
+
+      if (!promptInput) {
+        alert("請輸入問題，或直接點擊下方的快捷分析按鈕！");
+        return;
+      }
+
+      // 建立新的中斷控制器，並將按鈕切換為紅色的「停止分析」
+      aiAbortController = new AbortController();
+      aiBtn.textContent = "⏹ 停止分析";
+      aiBtn.classList.add("stop-mode");
+      document.querySelectorAll(".btn-quick").forEach(btn => btn.disabled = true);
+
+      aiResult.style.display = "block";
+      aiResult.textContent = "⚡ 正在快速分析目標建物與戰術建議（點擊紅色按鈕可隨時中斷）...";
+
+      // 前端先算好每棟建物的距離並排序
+      let sortedBuildings = currentDataList.map(item => {
+        const bLat = parseFloat(item.lat);
+        const bLng = parseFloat(item.lng);
+        const dist = (userLat !== null && userLng !== null && !isNaN(bLat) && !isNaN(bLng))
+          ? Number(getDistanceKm(userLat, userLng, bLat, bLng).toFixed(2))
+          : null;
+        return { ...item, distance_km: dist };
+      });
+
+      if (userLat !== null && userLng !== null) {
+        sortedBuildings.sort((a, b) => (a.distance_km ?? 9999) - (b.distance_km ?? 9999));
+      }
+
+      // 依問題類型篩選最關鍵的前幾筆送給 AI，加快回應速度
+      let payloadBuildings = promptInput.includes("化學") || promptInput.includes("鋰電池")
+        ? sortedBuildings.filter(b => /氨氣|冷媒|鋰電池|酒精|溶劑|乙炔|氧氣|農藥|瓦斯/.test(b.stored_materials)).slice(0, 8)
+        : sortedBuildings.slice(0, 5);
+
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: "POST",
+          redirect: "follow",
+          signal: aiAbortController.signal, // 綁定中斷訊號
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            prompt: promptInput,
+            lat: userLat,
+            lng: userLng,
+            buildings: payloadBuildings
+          })
         });
 
-        // 手動一鍵定位按鈕觸發
-        function triggerManualGPS() {
-            requestLocation(true);
+        const res = await response.json();
+        if (res.status === "success") {
+          aiResult.innerHTML = res.reply.replace(/\*\*(.*?)\*\*/g, '<strong style="color:#fde047;">$1</strong>');
+        } else {
+          aiResult.textContent = `❌ AI 分析失敗：${res.message}`;
+        }
+      } catch (err) {
+        if (err.name === "AbortError") {
+          // 使用者主動按下停止按鈕，交由 stopAI() 處理畫面文字
+          return;
+        }
+        aiResult.textContent = `❌ 連線錯誤：${err.message}`;
+      } finally {
+        aiAbortController = null;
+        resetAIButton();
+      }
+    }
+
+    // 3. 向 GAS 查詢資料
+    async function searchData(isInitialLoad = false) {
+      const q = document.getElementById("keyword").value.trim();
+      const btn = document.getElementById("searchBtn");
+      const statusDiv = document.getElementById("status");
+
+      btn.disabled = true;
+      statusDiv.textContent = isInitialLoad ? "正在載入台東建物資料庫..." : "查詢中，請稍候...";
+
+      try {
+        const response = await fetch(`${GAS_API_URL}?q=${encodeURIComponent(q)}`, {
+          method: "GET",
+          redirect: "follow"
+        });
+        const res = await response.json();
+
+        if (res.status === "success") {
+          currentDataList = res.data;
+          sortAndRender();
+        } else {
+          statusDiv.textContent = `查詢失敗：${res.message}`;
+        }
+      } catch (err) {
+        statusDiv.textContent = `連線錯誤：${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // 4. 計算距離、依遠近排序並渲染卡片
+    function sortAndRender() {
+      const statusDiv = document.getElementById("status");
+      const resultsDiv = document.getElementById("results");
+      resultsDiv.innerHTML = "";
+
+      if (currentDataList.length === 0) {
+        statusDiv.textContent = "查無符合條件的建物資料。";
+        return;
+      }
+
+      let processedList = currentDataList.map(item => {
+        const bLat = parseFloat(item.lat);
+        const bLng = parseFloat(item.lng);
+        let distKm = null;
+
+        if (userLat !== null && userLng !== null && !isNaN(bLat) && !isNaN(bLng)) {
+          distKm = getDistanceKm(userLat, userLng, bLat, bLng);
+        }
+        return { ...item, _distanceKm: distKm };
+      });
+
+      if (userLat !== null && userLng !== null) {
+        processedList.sort((a, b) => (a._distanceKm ?? 9999) - (b._distanceKm ?? 9999));
+        statusDiv.textContent = `找到 ${processedList.length} 筆資料（已依目前位置由近到遠排序）：`;
+      } else {
+        statusDiv.textContent = `找到 ${processedList.length} 筆資料（尚未定位，依預設順序顯示）：`;
+      }
+
+      processedList.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        let distBadge = "";
+        if (item._distanceKm !== null) {
+          const distText = item._distanceKm < 1 
+            ? `距離 ${Math.round(item._distanceKm * 1000)} 公尺` 
+            : `距離 ${item._distanceKm.toFixed(2)} 公里`;
+          distBadge = `<span class="distance-badge">📍 ${distText}</span>`;
         }
 
-        // 執行 GPS 定位
-        function requestLocation(isManual) {
-            const gpsStatus = document.getElementById("gpsStatus");
-            const gpsBtn = document.getElementById("gpsBtn");
+        const smokeHtml = item.smoke_detector === "否" 
+          ? `<span class="danger-text">無住警器 (否)</span>` 
+          : `<span class="safe-text">有 (${item.smoke_detector})</span>`;
+        
+        const extHtml = item.fire_extinguisher === "不足" 
+          ? `<span class="danger-text">滅火器不足</span>` 
+          : `<span class="safe-text">${item.fire_extinguisher}</span>`;
 
-            if (!("geolocation" in navigator)) {
-                gpsStatus.textContent = "❌ 此裝置不支援 GPS 定位功能";
-                return;
-            }
-
-            gpsBtn.disabled = true;
-            gpsStatus.textContent = isManual ? "📡 正在精準定位中..." : "📍 正在嘗試自動定位...";
-
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    userLat = position.coords.latitude;
-                    userLng = position.coords.longitude;
-                    const accuracy = Math.round(position.coords.accuracy);
-                    gpsStatus.innerHTML = `✅ 已定位 (${userLat.toFixed(4)}, ${userLng.toFixed(4)}) <span style="color:#6b7280;font-size:0.8rem;">誤差±${accuracy}m</span>`;
-                    gpsBtn.disabled = false;
-
-                    // 若畫面上已有資料，立刻依據新座標重新計算距離並排序
-                    if (currentDataList.length > 0) {
-                        sortAndRender();
-                    }
-                },
-                (error) => {
-                    gpsBtn.disabled = false;
-                    let msg = "無法取得位置";
-                    if (error.code === 1) msg = "定位權限被拒絕（請點擊右側按鈕或開啟權限）";
-                    else if (error.code === 2) msg = "GPS 訊號微弱，無法取得座標";
-                    else if (error.code === 3) msg = "定位逾時，請按右側按鈕重試";
-                    gpsStatus.textContent = `⚠️ ${msg}`;
-                },
-                {
-                    enableHighAccuracy: true, // 啟用高精準度 GPS
-                    timeout: 8000,            // 最多等待 8 秒
-                    maximumAge: 10000         // 允許使用 10 秒內的快取位置
-                }
-            );
-        }
-
-        // 2. 向 GAS 查詢資料
-        async function searchData(isInitialLoad = false) {
-            const q = document.getElementById("keyword").value.trim();
-            const btn = document.getElementById("searchBtn");
-            const statusDiv = document.getElementById("status");
-
-            btn.disabled = true;
-            statusDiv.textContent = isInitialLoad ? "正在載入台東建物資料庫..." : "查詢中，請稍候...";
-
-            try {
-                const response = await fetch(`${GAS_API_URL}?q=${encodeURIComponent(q)}`, {
-                    method: "GET",
-                    redirect: "follow"
-                });
-                const res = await response.json();
-
-                if (res.status === "success") {
-                    currentDataList = res.data;
-                    sortAndRender();
-                } else {
-                    statusDiv.textContent = `查詢失敗：${res.message}`;
-                }
-            } catch (err) {
-                statusDiv.textContent = `連線錯誤：${err.message}`;
-            } finally {
-                btn.disabled = false;
-            }
-        }
-
-        // 3. 計算距離、依遠近排序並渲染卡片
-        function sortAndRender() {
-            const statusDiv = document.getElementById("status");
-            const resultsDiv = document.getElementById("results");
-            resultsDiv.innerHTML = "";
-
-            if (currentDataList.length === 0) {
-                statusDiv.textContent = "查無符合條件的建物資料。";
-                return;
-            }
-
-            // 若已取得使用者座標，計算每棟建物距離並由近到遠排序
-            let processedList = currentDataList.map(item => {
-                const bLat = parseFloat(item.lat);
-                const bLng = parseFloat(item.lng);
-                let distKm = null;
-
-                if (userLat !== null && userLng !== null && !isNaN(bLat) && !isNaN(bLng)) {
-                    distKm = getDistanceKm(userLat, userLng, bLat, bLng);
-                }
-                return { ...item, _distanceKm: distKm };
-            });
-
-            if (userLat !== null && userLng !== null) {
-                processedList.sort((a, b) => (a._distanceKm ?? 9999) - (b._distanceKm ?? 9999));
-                statusDiv.textContent = `找到 ${processedList.length} 筆資料（已依目前位置由近到遠排序）：`;
-            } else {
-                statusDiv.textContent = `找到 ${processedList.length} 筆資料（尚未定位，依預設順序顯示）：`;
-            }
-
-            processedList.forEach(item => {
-                const card = document.createElement("div");
-                card.className = "card";
-
-                // 格式化距離顯示
-                let distBadge = "";
-                if (item._distanceKm !== null) {
-                    const distText = item._distanceKm < 1
-                        ? `距離 ${Math.round(item._distanceKm * 1000)} 公尺`
-                        : `距離 ${item._distanceKm.toFixed(2)} 公里`;
-                    distBadge = `<span class="distance-badge">📍 ${distText}</span>`;
-                }
-
-                // 高風險項目紅字標示
-                const smokeHtml = item.smoke_detector === "否"
-                    ? `<span class="danger-text">無住警器 (否)</span>`
-                    : `<span class="safe-text">有 (${item.smoke_detector})</span>`;
-
-                const extHtml = item.fire_extinguisher === "不足"
-                    ? `<span class="danger-text">滅火器不足</span>`
-                    : `<span class="safe-text">${item.fire_extinguisher}</span>`;
-
-                card.innerHTML = `
+        card.innerHTML = `
           <div class="card-header">
             <h2 class="card-title">[${item.id}] ${item.name}</h2>
             ${distBadge}
@@ -382,76 +346,25 @@
           <div class="card-row" style="margin-top:8px;"><span class="label">搶救備註：</span>${item.notes}</div>
           <a class="nav-link" href="https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}" target="_blank">🗺️ 開啟 Google Maps 導航至此建物 ➔</a>
         `;
-                resultsDiv.appendChild(card);
-            });
-        }
+        resultsDiv.appendChild(card);
+      });
+    }
 
-        // Haversine 公式：計算兩組經緯度之間的直線距離（公里）
-        function getDistanceKm(lat1, lon1, lat2, lon2) {
-            const R = 6371; // 地球半徑 (公里)
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a =
-                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            return R * c;
-        }
+    function getDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = 
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
 
-        // 註冊 PWA Service Worker
-        if ("serviceWorker" in navigator) {
-            navigator.serviceWorker.register("sw.js");
-        }
-
-        function quickAsk(text) {
-          document.getElementById("aiPrompt").value = text;
-          askAI();
-        }
-        
-        async function askAI() {
-          const promptInput = document.getElementById("aiPrompt").value.trim();
-          const aiBtn = document.getElementById("aiBtn");
-          const aiResult = document.getElementById("aiResult");
-        
-          if (!promptInput) {
-            alert("請輸入問題，或直接點擊下方的快捷分析按鈕！");
-            return;
-          }
-        
-          aiBtn.disabled = true;
-          aiBtn.textContent = "分析中...";
-          aiResult.style.display = "block";
-          aiResult.textContent = "🧠 AI 指揮官正在比對 GPS 座標與台東建物資料庫，生成行動建議中...";
-        
-          try {
-            // 使用 text/plain 避開 GAS 的 CORS 預檢限制
-            const response = await fetch(GAS_API_URL, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({
-                prompt: promptInput,
-                lat: userLat,
-                lng: userLng
-              })
-            });
-        
-            const res = await response.json();
-            if (res.status === "success") {
-              // 將簡單的 **粗體** 語法轉為 HTML 粗體顯示
-              const formattedReply = res.reply.replace(/\*\*(.*?)\*\*/g, '<strong style="color:#fde047;">$1</strong>');
-              aiResult.innerHTML = formattedReply;
-            } else {
-              aiResult.textContent = `❌ AI 分析失敗：${res.message}`;
-            }
-          } catch (err) {
-            aiResult.textContent = `❌ 連線錯誤：${err.message}`;
-          } finally {
-            aiBtn.disabled = false;
-            aiBtn.textContent = "詢問 AI";
-          }
-        }
-    </script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
 </body>
-
 </html>
