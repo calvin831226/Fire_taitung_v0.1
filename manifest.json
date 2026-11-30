@@ -1,0 +1,15 @@
+{
+    "name": "台東消防急救建物資訊查詢系統",
+    "short_name": "台東建物查詢",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#f3f4f6",
+    "theme_color": "#b91c1c",
+    "icons": [
+        {
+            "src": "https://cdn-icons-png.flaticon.com/512/921/921071.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}
