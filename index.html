@@ -197,6 +197,24 @@
         </div>
     </div>
 
+    <!-- AI 戰術分析面板 (加在 search-box 上方) -->
+    <div style="background: #1e293b; color: white; padding: 14px; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
+      <div style="font-weight: bold; margin-bottom: 8px; color: #38bdf8; display: flex; align-items: center; gap: 6px;">
+        <span>🤖 AI 救災戰術與建物風險分析</span>
+      </div>
+      <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+        <input type="text" id="aiPrompt" placeholder="例：我附近哪棟最危險？或：正氣路火警需要注意什麼？" style="flex: 1; padding: 10px; border-radius: 6px; border: none; font-size: 0.95rem;">
+        <button id="aiBtn" onclick="askAI()" style="background: #0284c7; color: white; border: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; white-space: nowrap;">詢問 AI</button>
+      </div>
+      <!-- 快捷提問按鈕，救災時一鍵點擊免打字 -->
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button onclick="quickAsk('分析離我目前座標最近的3棟建物，指出最高風險因子與行動建議')" style="background: #334155; color: #e2e8f0; border: 1px solid #475569; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; cursor: pointer;">📍 附近高風險建物分析</button>
+        <button onclick="quickAsk('列出資料庫中含有化學氣體、鋰電池或易燃溶劑的高危建物與搶救禁忌')" style="background: #334155; color: #e2e8f0; border: 1px solid #475569; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; cursor: pointer;">☣️ 化學品/鋰電池清查</button>
+      </div>
+      <!-- AI 回覆顯示區 -->
+      <div id="aiResult" style="display: none; margin-top: 12px; padding: 12px; background: #0f172a; border-left: 4px solid #38bdf8; border-radius: 4px; font-size: 0.92rem; line-height: 1.6; white-space: pre-wrap;"></div>
+    </div>
+
     <!-- 關鍵字搜尋列 -->
     <div class="search-box">
         <input type="text" id="keyword" placeholder="輸入路名、建物或儲存物(如:氨氣、瓦斯)...">
@@ -384,6 +402,54 @@
         // 註冊 PWA Service Worker
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("sw.js");
+        }
+
+        function quickAsk(text) {
+          document.getElementById("aiPrompt").value = text;
+          askAI();
+        }
+        
+        async function askAI() {
+          const promptInput = document.getElementById("aiPrompt").value.trim();
+          const aiBtn = document.getElementById("aiBtn");
+          const aiResult = document.getElementById("aiResult");
+        
+          if (!promptInput) {
+            alert("請輸入問題，或直接點擊下方的快捷分析按鈕！");
+            return;
+          }
+        
+          aiBtn.disabled = true;
+          aiBtn.textContent = "分析中...";
+          aiResult.style.display = "block";
+          aiResult.textContent = "🧠 AI 指揮官正在比對 GPS 座標與台東建物資料庫，生成行動建議中...";
+        
+          try {
+            // 使用 text/plain 避開 GAS 的 CORS 預檢限制
+            const response = await fetch(GAS_API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                prompt: promptInput,
+                lat: userLat,
+                lng: userLng
+              })
+            });
+        
+            const res = await response.json();
+            if (res.status === "success") {
+              // 將簡單的 **粗體** 語法轉為 HTML 粗體顯示
+              const formattedReply = res.reply.replace(/\*\*(.*?)\*\*/g, '<strong style="color:#fde047;">$1</strong>');
+              aiResult.innerHTML = formattedReply;
+            } else {
+              aiResult.textContent = `❌ AI 分析失敗：${res.message}`;
+            }
+          } catch (err) {
+            aiResult.textContent = `❌ 連線錯誤：${err.message}`;
+          } finally {
+            aiBtn.disabled = false;
+            aiBtn.textContent = "詢問 AI";
+          }
         }
     </script>
 </body>
