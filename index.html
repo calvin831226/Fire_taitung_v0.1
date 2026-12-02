@@ -58,7 +58,7 @@
   <!-- GPS 定位面板 -->
   <div class="gps-panel">
     <div class="gps-top">
-      <span id="gpsStatus" class="gps-status">📍 正在嘗試自動定位...</span>
+      <span id="gpsStatus" class="gps-status">📍 正在自動定位...</span>
       <button id="gpsBtn" class="btn-gps" onclick="triggerManualGPS()">🎯 重新定位</button>
     </div>
   </div>
@@ -118,7 +118,7 @@
       }
 
       gpsBtn.disabled = true;
-      gpsStatus.textContent = isManual ? "📡 正在精準定位中..." : "📍 正在嘗試自動定位...";
+      gpsStatus.textContent = isManual ? "📡 精準定位中..." : "📍 正在嘗試自動定位...";
 
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -166,7 +166,7 @@
       resetAIButton();
       const aiResult = document.getElementById("aiResult");
       aiResult.style.display = "block";
-      aiResult.textContent = "⏹ 已手動停止 AI 分析。";
+      aiResult.textContent = "⏹ 已停止 AI 分析。";
     }
 
     function resetAIButton() {
@@ -199,7 +199,7 @@
       document.querySelectorAll(".btn-quick").forEach(btn => btn.disabled = true);
 
       aiResult.style.display = "block";
-      aiResult.textContent = "⚡ 正在快速分析目標建物與戰術建議（點擊紅色按鈕可隨時中斷）...";
+      aiResult.textContent = "⚡ 正在分析目標建物與戰術建議（點擊紅色按鈕可隨時中斷）...";
 
       // 前端先算好每棟建物的距離並排序
       let sortedBuildings = currentDataList.map(item => {
@@ -259,7 +259,7 @@
       const statusDiv = document.getElementById("status");
 
       btn.disabled = true;
-      statusDiv.textContent = isInitialLoad ? "正在載入台東建物資料庫..." : "查詢中，請稍候...";
+      statusDiv.textContent = isInitialLoad ? "正在載入建物資料庫..." : "查詢中，請稍候...";
 
       try {
         const response = await fetch(`${GAS_API_URL}?q=${encodeURIComponent(q)}`, {
